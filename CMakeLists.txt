@@ -4,7 +4,7 @@
 # Configuration file for this project
 # 
 # Author    Meltwin (github@meltwin.fr)
-# Date      09/04/2026 (created 09/04/2026)
+# Date      10/05/2026 (created 10/05/2026)
 # Version   1.0.0
 # Copyright Solis Forge | 2025 
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
@@ -15,7 +15,7 @@ project(solis_datagen)
 find_package(solis_cmake REQUIRED)
 set(CMAKE_CXX_STANDARD 17)
 
-add_solis_python("solis.dataset" python)
+add_solis_python("solis.datagen" python)
 
 
 solis_install()

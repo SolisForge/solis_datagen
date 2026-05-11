@@ -1,50 +1,32 @@
 # =============================================================================
 # Project: SOLIS_DATAGEN
 #
-# Type info container
+# Data generation errors
 #
 # Author    Meltwin (github@meltwin.fr)
-# Date      09/04/2026 (created 09/04/2026)
+# Date      10/05/2026 (created 10/05/2026)
 # Version   1.0.0
 # Copyright Solis Forge | 2026
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
 # =============================================================================
-from dataclasses import dataclass, field
-
-from .types_enum import CxxTypeEnum
 
 
 # =============================================================================
-@dataclass
-class CxxTypeInfo:
+class ModelFormatError(Exception):
     """
-    Container for a type info
+    The model description is invalid
     """
-
-    # Basic informations
-    name: str
-    enum: CxxTypeEnum
-
-    const: bool = False
-    """ Is the value const """
 
 
 # =============================================================================
-@dataclass
-class IntegralType(CxxTypeInfo):
+class TemplateGenerationError(Exception):
     """
-    Type info for integral types
+    Error when generating from template
     """
-
-    unsigned: bool = False
 
 
 # =============================================================================
-@dataclass
-class TemplatedTypeInfo(CxxTypeInfo):
+class ValueFormatError(Exception):
     """
-    Container for a template type
+    The value description is invalid
     """
-
-    params: list[CxxTypeInfo] = field(default_factory=list[CxxTypeInfo])
-    """ Template parameters """

@@ -1,21 +1,24 @@
 # =============================================================================
 # Project: SOLIS_DATAGEN
 #
-#
+# Field representation
 #
 # Author    Meltwin (github@meltwin.fr)
-# Date      09/04/2026 (created 09/04/2026)
+# Date      10/05/2026 (created 10/05/2026)
 # Version   1.0.0
 # Copyright Solis Forge | 2026
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
 # =============================================================================
+from dataclasses import dataclass
+
+from ._common import Context
 
 
 # =============================================================================
-class TypeExtractionError(Exception):
-    """
-    If we could not match the type string
-    """
+@dataclass(slots=True)
+class Field:
+    fmt: str
 
-    def __init__(self, type_str: str) -> None:
-        super().__init__(f'Could not extract type info from "{type_str}"')
+    # ---------------------------------------------------------------
+    def resolve(self, context: Context) -> str:
+        return self.fmt
