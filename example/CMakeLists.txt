@@ -10,11 +10,7 @@
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
 # =============================================================================
 
-# Test generate example
-add_custom_target( "exemple_dataset" ALL
-    COMMAND python3 -m template
-        -s ${CMAKE_CURRENT_LIST_DIR}/dataset 
-        -b ${PROJECT_BINARY_DIR}
-        --debug
-    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/python/
+# Generate example dataset
+solis_generate_dataset(TEMPLATE example-dataset
+    DIRECTORY "example/dataset"
 )

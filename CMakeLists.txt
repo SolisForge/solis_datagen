@@ -15,7 +15,25 @@ project(solis_datagen)
 find_package(solis_cmake REQUIRED)
 set(CMAKE_CXX_STANDARD 17)
 
+# =============================================================================
+# Python dataset generator
+# =============================================================================
 add_solis_python("solis.datagen" python)
+
+# =============================================================================
+# CMake bindings
+# =============================================================================
+add_solis_cmake_module(
+    DIRECTORIES "solis_generate_dataset"
+)
+include("solis_generate_dataset/solis_generate_dataset.cmake")
+
+# =============================================================================
+# Example dataset
+# =============================================================================
+# HACK for generating the example dataset during the building of this project
+set(DATASET_GENERATOR_MODULE "python")
+set(DATASET_GENERATOR_ADDITIONAL_ARGS "WORKING_DIRECTORY" "${PROJECT_SOURCE_DIR}")
 
 include("example/CMakeLists.txt")
 

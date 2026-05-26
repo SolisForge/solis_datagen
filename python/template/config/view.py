@@ -70,7 +70,6 @@ class View:
         for template, value in replace.items():
             # Format value
             if template.startswith("${") and template in formats:
-                print(f"Using format ${formats[template]}")
                 str_repr = formats[template].format(value)
             else:
                 str_repr = format_value(value)
