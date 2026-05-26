@@ -9,8 +9,8 @@
 # Copyright Solis Forge | 2026
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
 # =============================================================================
+from logging import getLogger
 from pathlib import Path
-from typing import TextIO
 
 from .config import Configuration, ValueGroup
 
@@ -23,6 +23,8 @@ class DatasetGenerator:
 
     # ---------------------------------------------------------------
     def __init__(self, dataset_dir: Path, build_dir: Path) -> None:
+        self.logger = getLogger("SolisData")
+        """ Logger of the generator """
         self.data_dir = dataset_dir
         """ Directory containing the dataset information """
         self.build_dir = build_dir
@@ -36,13 +38,27 @@ class DatasetGenerator:
         """
         Generate all datasets
         """
-        for 
+        self.logger.info(f"Generating dataset [{self.config.n_values} value group(s)]")
+        # Generate all value groups
+        for group_name, groups in self.config.values.items():
+            output_file = self.build_dir.joinpath(group_name + ".hpp").absolute()
+            self.logger.info(f"Generating {output_file}")
+            output_file.parent.mkdir(parents=True, exist_ok=True)
+            with self.build_dir.joinpath(group_name + ".hpp").open("w+") as header:
+                header.write(self._generate_header(group_name, groups))
 
     # ---------------------------------------------------------------
-    def _generate_header(self, values: list[ValueGroup]) -> str:
+    def _generate_header(self, file_name: str, groups: list[ValueGroup]) -> str:
         """
         Generate an header file for several values
         """
+        UUID = f"SOLIS_DATAGEN_{file_name.upper().replace(" ", "_").replace("-", "_")}"
+        return (
+            f"#ifndef {UUID}\n"
+            + f"#define {UUID}\n"
+            + "\n".join(self._generate_group(v) for v in groups)
+            + "#endif"
+        )
 
     # ---------------------------------------------------------------
     def _generate_group(self, values: ValueGroup) -> str:
@@ -50,7 +66,6 @@ class DatasetGenerator:
         Generate the output for one group
         """
         out = ""
-        model = self.config.models[values.model]
-        for value in values.values:
-            out += model.apply(value, {})
+        for value_name, value in values.values.items():
+            out += values.model.apply(value_name, value, {})
         return out

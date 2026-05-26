@@ -9,6 +9,7 @@
 # Copyright Solis Forge | 2026
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
 # =============================================================================
+from logging import getLogger
 from typing import Any
 
 from ._common import Context, Map, YAMLContent
@@ -23,12 +24,15 @@ class Model:
     Metadata about a model
     """
 
-    # ---------------------------------------------------------------
+    # -------------------------------------------------------------------------
     def __init__(
         self,
         views: Map[View],
+        name: str,
         content: YAMLContent,
     ) -> None:
+        self.name = name
+        self.logger = getLogger(f"Model[{name}]")
         # Extract informations
         self.view = self.__get_view(views, content)
         """ View to use to apply this model """
@@ -40,13 +44,16 @@ class Model:
         # Check model
         self.__check_fields_with_view()
 
-    # ---------------------------------------------------------------
-    def apply(self, value: object, parameters: Map[Any]) -> str:
+    # -------------------------------------------------------------------------
+    def apply(self, name: str, value: object, parameters: Map[Any]) -> str:
         """
         Apply this model to the given value
         """
+        self.logger.info(f"Applying model to value {name} [{type(value).__name__}]")
+
         # Compute list of parameters to send to the view
         view_context: Context = parameters
+        view_context["name"] = name
         view_context["value"] = value
 
         # Register computed fields
@@ -55,9 +62,9 @@ class Model:
 
         return self.view.apply(view_context)
 
-    # ---------------------------------------------------------------
+    # -------------------------------------------------------------------------
     # Config parser
-    # ---------------------------------------------------------------
+    # -------------------------------------------------------------------------
     @staticmethod
     def __get_view(views: Map[View], content: YAMLContent) -> View:
         """
@@ -69,7 +76,7 @@ class Model:
             raise ModelFormatError(f'View "{view_name}" does not exist in dataset')
         return views[view_name]
 
-    # ---------------------------------------------------------------
+    # -------------------------------------------------------------------------
     @staticmethod
     def __get_parameters(content: YAMLContent) -> list[str]:
         """
@@ -85,7 +92,7 @@ class Model:
                 raise ModelFormatError(f'Parameters "{value}" is not a string ')
         return params
 
-    # ---------------------------------------------------------------
+    # -------------------------------------------------------------------------
     @staticmethod
     def __get_fields(content: YAMLContent) -> Map[Field]:
         """
@@ -102,12 +109,14 @@ class Model:
         tmp_fields: dict[str, Any] = content["fields"]  # type: ignore
         for elem in tmp_fields.values():
             if not isinstance(elem, str):
-                raise ModelFormatError("A field's value must be a string")
+                raise ModelFormatError(
+                    f"A field's value must be a string ({elem} is {type(elem)})"
+                )
 
         fields: dict[str, str] = tmp_fields
         return {name: Field(value) for name, value in fields.items()}
 
-    # ---------------------------------------------------------------
+    # -------------------------------------------------------------------------
     def __check_fields_with_view(self) -> None:
         """
         Check if model's fields are compatible with the view parameters.
@@ -116,8 +125,16 @@ class Model:
         fields.
         """
         view_params: set[str] = set(self.view.variables.keys())
-        fields: set[str] = set(list(self.fields.keys()) + self.parameters)
+        fields: set[str] = set(
+            list(self.fields.keys()) + self.parameters + ["name", "value"]
+        )
 
         for param in view_params:
             if param not in fields:
                 raise ModelFormatError(f'Missing field "{param}" in model')
+
+    # -------------------------------------------------------------------------
+    # Operators
+    # -------------------------------------------------------------------------
+    def __str__(self) -> str:
+        return f"Model[{self.name}]"

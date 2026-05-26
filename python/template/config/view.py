@@ -9,6 +9,7 @@
 # Copyright Solis Forge | 2026
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
 # =============================================================================
+from logging import getLogger
 from re import compile
 
 from ._common import Context
@@ -24,7 +25,12 @@ class View:
     """
 
     # ---------------------------------------------------------------
-    def __init__(self, text: str) -> None:
+    def __init__(self, name: str, text: str) -> None:
+        self.name = name
+        """ Name of the view """
+        self.logger = getLogger(f"View[{self.name}]")
+        """ Logger for this view """
+
         self.text = text
         """ Content of the file """
 
@@ -36,9 +42,10 @@ class View:
         """
         Apply the given parameters on the view
         """
+        self.logger.debug(f"Applying view with context {context}")
         # Get replacement list
         replace: Context = {}
-        for param_name, template in self.variables:
+        for param_name, template in self.variables.items():
             if param_name not in context:
                 raise TemplateGenerationError(
                     f'Missing parameter "{param_name}" value for this view'

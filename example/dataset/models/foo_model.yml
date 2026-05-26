@@ -1,0 +1,12 @@
+# -----------------------------------------------------------------------------
+# Example model for dataset generation
+# -----------------------------------------------------------------------------
+view: test_view
+parameters:
+  - param1
+  - param2
+  - u
+fields:
+  bar: "10"
+  foo: "hello"
+  world: "False"

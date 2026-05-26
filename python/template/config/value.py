@@ -13,26 +13,29 @@ from typing import Any
 
 from ._common import Map, YAMLContent
 from ._errors import ValueFormatError
+from .model import Model
 
 
 # =============================================================================
 class ValueGroup:
 
     # ---------------------------------------------------------------
-    def __init__(self, content: YAMLContent) -> None:
-        self.model = self.__get_model(content)
+    def __init__(self, content: YAMLContent, models: Map[Model]) -> None:
+        self.model = self.__get_model(content, models)
         """ Model to use """
         self.values = self.__get_values(content)
 
     # ---------------------------------------------------------------
     @staticmethod
-    def __get_model(content: YAMLContent) -> str:
+    def __get_model(content: YAMLContent, models: Map[Model]) -> Model:
         """
         Get the model to use to export these values
         """
         if "model" not in content:
             raise ValueFormatError('No "model" attribute in value group')
-        return content["model"]
+        if content["model"] not in models:
+            raise ValueFormatError(f"The model {content['model']} does not exist !")
+        return models[content["model"]]
 
     # ---------------------------------------------------------------
     @staticmethod

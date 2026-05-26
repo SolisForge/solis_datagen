@@ -1,0 +1,14 @@
+# -----------------------------------------------------------------------------
+# Example value set for dataset generation
+# -----------------------------------------------------------------------------
+groups:
+  - model: foo_model
+    values:
+      value1: Test value
+      value2: Hello world
+      value3: I'm a template
+  - model: foo_model2
+    values:
+      value1_2: Test value
+      value2_2: Hello world
+      value3_2: I'm a template
