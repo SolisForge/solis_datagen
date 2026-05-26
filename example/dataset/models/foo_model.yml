@@ -7,6 +7,6 @@ parameters:
   - param2
   - u
 fields:
-  bar: "10"
-  foo: "hello"
-  world: "False"
+  bar: 10
+  foo: $( ${bar} + 10)
+  world: False

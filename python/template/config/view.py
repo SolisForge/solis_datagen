@@ -10,12 +10,23 @@
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
 # =============================================================================
 from logging import getLogger
-from re import compile
+from typing import Any
 
-from ._common import Context
-from ._errors import TemplateGenerationError
+from .field import FieldsSet
 
-VARIABLE_EXTRACT = compile(r"\$\{([a-zA-Z][a-zA-Z0-9_]*)\}")
+
+# =============================================================================
+def format_value(v: Any) -> str:
+    match v:
+        case str():
+            return f'"{v}"'
+        case list():
+            return "{" + ",".join(format_value(c) for c in v) + "}"  # type: ignore
+        case bool():
+            return "1" if v else "0"
+
+        case _:
+            return f"{v}"
 
 
 # =============================================================================
@@ -33,27 +44,34 @@ class View:
 
         self.text = text
         """ Content of the file """
+        self.fields = FieldsSet()
+        """ Fields of this view """
 
-        self.variables = {m: f"${{{m}}}" for m in VARIABLE_EXTRACT.findall(text)}
-        """ Mapping of variables contained in the view file """
+        # Add fields from the
+        self.fields.extend_from_text(text)
 
     # ---------------------------------------------------------------
-    def apply(self, context: Context) -> str:
+    def apply(self, model_fields: FieldsSet) -> str:
         """
         Apply the given parameters on the view
         """
-        self.logger.debug(f"Applying view with context {context}")
+        self.logger.debug(f"Applying view with field set: {model_fields}")
+        self.logger.debug(f"and internal set {self.fields}")
+
+        complete_fields = model_fields + self.fields
+
         # Get replacement list
-        replace: Context = {}
-        for param_name, template in self.variables.items():
-            if param_name not in context:
-                raise TemplateGenerationError(
-                    f'Missing parameter "{param_name}" value for this view'
-                )
-            replace[template] = context[param_name]
+        replace = complete_fields.resolve_all({})
 
         # Get string with all variables replaced
         out = self.text
         for template, value in replace.items():
-            out = out.replace(template, value)
+            out = out.replace(template, format_value(value))
         return out
+
+    # ---------------------------------------------------------------
+    def get_view_parameters(self) -> list[str]:
+        """
+        Get the list of parameters required by this view.
+        """
+        return [f.template for f in self.fields.get_parameters()]

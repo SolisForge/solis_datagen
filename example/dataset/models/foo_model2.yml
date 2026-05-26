@@ -3,6 +3,7 @@
 # -----------------------------------------------------------------------------
 view: test_view2
 fields:
-  bar: "10"
+  bar: 10
   foo: "hello"
-  world: "False"
+  foo2: $( ${bar} + 10)
+  world: False

@@ -12,10 +12,13 @@
 from logging import getLogger
 from typing import Any
 
-from ._common import Context, Map, YAMLContent
+from ._common import Map, YAMLContent
 from ._errors import ModelFormatError
-from .field import Field
+from .field import FieldsSet
 from .view import View
+
+VALUE_NAME_FIELD = r"${name}"
+VALUE_VALUE_FIELD = r"${value}"
 
 
 # =============================================================================
@@ -52,15 +55,14 @@ class Model:
         self.logger.info(f"Applying model to value {name} [{type(value).__name__}]")
 
         # Compute list of parameters to send to the view
-        view_context: Context = parameters
-        view_context["name"] = name
-        view_context["value"] = value
+        fields = FieldsSet(list(self.fields.fields))
+        fields.add_constant("name", name)
+        fields.add_constant("value", f"{value}")
 
-        # Register computed fields
-        for name, field in self.fields.items():
-            view_context[name] = field.resolve(view_context)
+        for param_name, param_val in parameters.items():
+            fields.add_constant(param_name, f"{param_val}")
 
-        return self.view.apply(view_context)
+        return self.view.apply(fields)
 
     # -------------------------------------------------------------------------
     # Config parser
@@ -90,11 +92,11 @@ class Model:
         for value in params:
             if not isinstance(value, str):
                 raise ModelFormatError(f'Parameters "{value}" is not a string ')
-        return params
+        return [f"${{{p}}}" for p in params]
 
     # -------------------------------------------------------------------------
     @staticmethod
-    def __get_fields(content: YAMLContent) -> Map[Field]:
+    def __get_fields(content: YAMLContent) -> FieldsSet:
         """
         Get the exposed fields for this model
         """
@@ -105,16 +107,11 @@ class Model:
         if not isinstance(content["fields"], dict):
             raise ModelFormatError("Model's fields must be a map")
 
-        # Check every element is a string
-        tmp_fields: dict[str, Any] = content["fields"]  # type: ignore
-        for elem in tmp_fields.values():
-            if not isinstance(elem, str):
-                raise ModelFormatError(
-                    f"A field's value must be a string ({elem} is {type(elem)})"
-                )
-
-        fields: dict[str, str] = tmp_fields
-        return {name: Field(value) for name, value in fields.items()}
+        fields = FieldsSet()
+        fields_map: dict[str, Any] = content["fields"]  # type: ignore
+        for name, value in fields_map.items():
+            fields.append_any_field(value, name)
+        return fields
 
     # -------------------------------------------------------------------------
     def __check_fields_with_view(self) -> None:
@@ -124,9 +121,11 @@ class Model:
         The set of the view parameters must be contained within the set of
         fields.
         """
-        view_params: set[str] = set(self.view.variables.keys())
+        view_params: set[str] = set(self.view.get_view_parameters())
         fields: set[str] = set(
-            list(self.fields.keys()) + self.parameters + ["name", "value"]
+            list(self.fields.get_known_fields_names())
+            + self.parameters
+            + [VALUE_NAME_FIELD, VALUE_VALUE_FIELD]
         )
 
         for param in view_params:

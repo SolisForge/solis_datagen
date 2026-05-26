@@ -10,14 +10,12 @@
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
 # =============================================================================
 from .config import Configuration
-from .field import Field
 from .model import Model
 from .value import ValueGroup
 from .view import View
 
 __all__ = [
     "Configuration",
-    "Field",
     "Model",
     "ValueGroup",
     "View",
