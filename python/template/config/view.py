@@ -12,6 +12,7 @@
 from logging import getLogger
 from typing import Any
 
+from ._common import Map
 from .field import FieldsSet
 
 
@@ -51,12 +52,13 @@ class View:
         self.fields.extend_from_text(text)
 
     # ---------------------------------------------------------------
-    def apply(self, model_fields: FieldsSet) -> str:
+    def apply(self, model_fields: FieldsSet, formats: Map[str]) -> str:
         """
         Apply the given parameters on the view
         """
         self.logger.debug(f"Applying view with field set: {model_fields}")
         self.logger.debug(f"and internal set {self.fields}")
+        self.logger.debug(f"and formats {formats}")
 
         complete_fields = model_fields + self.fields
 
@@ -66,7 +68,15 @@ class View:
         # Get string with all variables replaced
         out = self.text
         for template, value in replace.items():
-            out = out.replace(template, format_value(value))
+            # Format value
+            if template.startswith("${") and template in formats:
+                print(f"Using format ${formats[template]}")
+                str_repr = formats[template].format(value)
+            else:
+                str_repr = format_value(value)
+
+            # Replace by formatted value
+            out = out.replace(template, str_repr)
         return out
 
     # ---------------------------------------------------------------

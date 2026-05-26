@@ -14,7 +14,7 @@ from typing import Any
 
 from ._common import Map, YAMLContent
 from ._errors import ModelFormatError
-from .field import FieldsSet
+from .field import FieldsSet, to_var
 from .view import View
 
 VALUE_NAME_FIELD = r"${name}"
@@ -43,6 +43,9 @@ class Model:
         """ List of parameters of this model """
         self.fields = self.__get_fields(content)
         """ List of the fields of this model """
+        self.formats = self.__get_formats(content)
+        """ List of special formats for this model """
+        print(self.formats)
 
         # Check model
         self.__check_fields_with_view()
@@ -62,7 +65,7 @@ class Model:
         for param_name, param_val in parameters.items():
             fields.add_constant(param_name, f"{param_val}")
 
-        return self.view.apply(fields)
+        return self.view.apply(fields, self.formats)
 
     # -------------------------------------------------------------------------
     # Config parser
@@ -103,7 +106,6 @@ class Model:
         if "fields" not in content:
             raise ModelFormatError("The model does not contain any fields")
         # Check fields is a map
-
         if not isinstance(content["fields"], dict):
             raise ModelFormatError("Model's fields must be a map")
 
@@ -131,6 +133,21 @@ class Model:
         for param in view_params:
             if param not in fields:
                 raise ModelFormatError(f'Missing field "{param}" in model')
+
+    # -------------------------------------------------------------------------
+    @staticmethod
+    def __get_formats(content: YAMLContent) -> Map[str]:
+        """
+        Get the special format for some fields
+        """
+        if "formats" not in content:
+            return {}
+
+        # Check formats is a map
+        if not isinstance(content["formats"], dict):
+            raise ModelFormatError("Model's formats must be a map")
+
+        return {to_var(n): v for n, v in content["formats"].items()}  # type: ignore
 
     # -------------------------------------------------------------------------
     # Operators

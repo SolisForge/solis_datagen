@@ -7,3 +7,5 @@ fields:
   foo: "hello"
   foo2: $( ${bar} + 10)
   world: False
+formats:
+  "name": "{}"

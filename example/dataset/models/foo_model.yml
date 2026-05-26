@@ -10,3 +10,5 @@ fields:
   bar: 10
   foo: $( ${bar} + 10)
   world: False
+formats:
+  "name": "{}"
