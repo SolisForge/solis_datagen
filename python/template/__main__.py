@@ -54,5 +54,5 @@ if __name__ == "__main__":
 
     logger = logging.getLogger("SolisData")
     logger.info(" Dataset generation ".center(80, "="))
-    DatasetGenerator(args.source, args.build).generate()
+    DatasetGenerator(args.source, args.build).generate_hxx()
     logger.info(" Generation END ".center(80, "="))

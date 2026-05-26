@@ -34,31 +34,51 @@ class DatasetGenerator:
         """ Dataset configuration """
 
     # ---------------------------------------------------------------
-    def generate(self) -> None:
+    def generate(self, extension: str) -> None:
         """
         Generate all datasets
         """
         self.logger.info(f"Generating dataset [{self.config.n_values} value group(s)]")
         # Generate all value groups
         for group_name, groups in self.config.values.items():
+
+            # Setup output file
+            output_file = self.build_dir.joinpath(group_name + extension).absolute()
+            self.logger.info(f"Generating {output_file}")
+            output_file.parent.mkdir(parents=True, exist_ok=True)
+
+            # Write file content
+            with output_file.open("w+") as header:
+                header.write(self._generate_groups(groups))
+
+    # ---------------------------------------------------------------
+    def generate_hxx(self) -> None:
+        """
+        Generate a C++ header file from the given dataset
+        """
+        self.logger.info(f"Generating dataset [{self.config.n_values} value group(s)]")
+        # Generate all value groups
+        for group_name, groups in self.config.values.items():
+
+            # Setup output file
             output_file = self.build_dir.joinpath(group_name + ".hpp").absolute()
             self.logger.info(f"Generating {output_file}")
             output_file.parent.mkdir(parents=True, exist_ok=True)
-            with self.build_dir.joinpath(group_name + ".hpp").open("w+") as header:
-                header.write(self._generate_header(group_name, groups))
+
+            # Write file content
+            with output_file.open("w+") as header:
+                UUID = f"SOLIS_DATAGEN_{group_name.upper().replace(" ", "_").replace("-", "_")}"
+                header.write(f"#ifndef {UUID}\n")
+                header.write(f"#define {UUID}\n")
+                header.write(self._generate_groups(groups))
+                header.write(f"#endif // guard {UUID}\n")
 
     # ---------------------------------------------------------------
-    def _generate_header(self, file_name: str, groups: list[ValueGroup]) -> str:
+    def _generate_groups(self, groups: list[ValueGroup]) -> str:
         """
-        Generate an header file for several values
+        Generate the several groups
         """
-        UUID = f"SOLIS_DATAGEN_{file_name.upper().replace(" ", "_").replace("-", "_")}"
-        return (
-            f"#ifndef {UUID}\n"
-            + f"#define {UUID}\n"
-            + "\n".join(self._generate_group(v) for v in groups)
-            + "#endif"
-        )
+        return "\n".join(self._generate_group(v) for v in groups)
 
     # ---------------------------------------------------------------
     def _generate_group(self, values: ValueGroup) -> str:
