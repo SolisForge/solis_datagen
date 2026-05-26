@@ -45,7 +45,12 @@ class Model:
         """ List of the fields of this model """
         self.formats = self.__get_formats(content)
         """ List of special formats for this model """
-        print(self.formats)
+
+        # Extra information
+        self.start_lines = self.__get_start_lines(content)
+        """ Lines to put at the start of the generated file """
+        self.end_lines = self.__get_end_lines(content)
+        """ Lines to put at the end of the generated file """
 
         # Check model
         self.__check_fields_with_view()
@@ -148,6 +153,36 @@ class Model:
             raise ModelFormatError("Model's formats must be a map")
 
         return {to_var(n): v for n, v in content["formats"].items()}  # type: ignore
+
+    # -------------------------------------------------------------------------
+    @staticmethod
+    def __get_start_lines(content: YAMLContent) -> list[str]:
+        """
+        Get start lines as expected by the model
+        """
+        if "start_lines" not in content:
+            return []
+
+        # Check formats is a map
+        if not isinstance(content["start_lines"], list):
+            raise ModelFormatError("Model's start list block must be a list")
+
+        return content["start_lines"]  # type: ignore
+
+    # -------------------------------------------------------------------------
+    @staticmethod
+    def __get_end_lines(content: YAMLContent) -> list[str]:
+        """
+        Get end lines as expected by the model
+        """
+        if "end_lines" not in content:
+            return []
+
+        # Check formats is a map
+        if not isinstance(content["end_lines"], list):
+            raise ModelFormatError("Model's end list block must be a list")
+
+        return content["end_lines"]  # type: ignore
 
     # -------------------------------------------------------------------------
     # Operators

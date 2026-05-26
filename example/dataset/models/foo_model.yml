@@ -12,3 +12,6 @@ fields:
   world: False
 formats:
   "name": "{}"
+start_lines:
+  - "#include <cstdint>"
+  - "#include <string>"

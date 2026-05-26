@@ -85,7 +85,8 @@ class DatasetGenerator:
         """
         Generate the output for one group
         """
-        out = ""
+        out = "\n".join(values.model.start_lines)
         for value_name, value in values.values.items():
             out += values.model.apply(value_name, value, {})
+        out += "\n".join(values.model.end_lines)
         return out
