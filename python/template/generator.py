@@ -87,6 +87,11 @@ class DatasetGenerator:
         """
         out = "\n".join(values.model.start_lines)
         for value_name, value in values.values.items():
-            out += values.model.apply(value_name, value, {})
+            out += values.model.apply(
+                self.data_dir,
+                value_name,
+                value,
+                {},
+            )
         out += "\n".join(values.model.end_lines)
         return out

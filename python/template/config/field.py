@@ -50,7 +50,7 @@ class FieldInterface(Generic[_T]):
     name: str | None = None
 
     # ---------------------------------------------------------------
-    def resolve(self, context: Context) -> str:
+    def resolve(self, context: Context, _globals: dict[str, Any]) -> str:
         """Resolve the value of this field according to the context"""
         ...
 
@@ -80,7 +80,7 @@ class ConstantField(FieldInterface[Any]):
     """
 
     # ---------------------------------------------------------------
-    def resolve(self, context: Context) -> str:
+    def resolve(self, context: Context, _globals: dict[str, Any]) -> str:
         return self.fmt
 
     # ---------------------------------------------------------------
@@ -96,7 +96,7 @@ class VariableField(FieldInterface[str]):
     """
 
     # ---------------------------------------------------------------
-    def resolve(self, context: Context) -> str:
+    def resolve(self, context: Context, _globals: dict[str, Any]) -> str:
         return context[self.fmt]
 
     # ---------------------------------------------------------------
@@ -114,12 +114,12 @@ class ExecutableField(FieldInterface[str]):
     deps: list[str] = field(default_factory=list[str])
 
     # ---------------------------------------------------------------
-    def resolve(self, context: Context) -> str:
+    def resolve(self, context: Context, _globals: dict[str, Any]) -> str:
         # Replace variables
         new_text = str(self.fmt)
         for var in self.deps:
             new_text = new_text.replace(to_var(var), f"{context[to_var(var)]}")
-        return eval(new_text)
+        return eval(new_text, _globals)  # type: ignore
 
     # ---------------------------------------------------------------
     def dump(self) -> str:
@@ -183,7 +183,7 @@ class FieldsSet:
         return len(parameters) == 0
 
     # -------------------------------------------------------------------------
-    def resolve_all(self, context: Context) -> Context:
+    def resolve_all(self, context: Context, _globals: dict[str, Any]) -> Context:
         """
         Get the replacement value of all fields in this set according to the context.
         """
@@ -196,7 +196,7 @@ class FieldsSet:
         new_context: dict[str, str] = dict(context)
         for t in FIELD_TYPES:
             for f in fields_by_type[t]:
-                new_context[f.template] = f.resolve(new_context)
+                new_context[f.template] = f.resolve(new_context, _globals)
         return new_context
 
     # -------------------------------------------------------------------------

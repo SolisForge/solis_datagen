@@ -10,6 +10,8 @@
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
 # =============================================================================
 from logging import getLogger
+from pathlib import Path
+from solis.utils.imports import import_module
 from typing import Any
 
 from ._common import Map, YAMLContent
@@ -19,6 +21,15 @@ from .view import View
 
 VALUE_NAME_FIELD = r"${name}"
 VALUE_VALUE_FIELD = r"${value}"
+
+
+# =============================================================================
+class _Tags:
+    VIEW = "view"
+    PARAMETERS = "parameters"
+    FIELDS = "fields"
+    FORMATS = "formats"
+    IMPORTS = "imports"
 
 
 # =============================================================================
@@ -45,6 +56,8 @@ class Model:
         """ List of the fields of this model """
         self.formats = self.__get_formats(content)
         """ List of special formats for this model """
+        self.py_libraries = self.__get_py_to_import(content)
+        """ List of python imports to make """
 
         # Extra information
         self.start_lines = self.__get_start_lines(content)
@@ -56,7 +69,9 @@ class Model:
         self.__check_fields_with_view()
 
     # -------------------------------------------------------------------------
-    def apply(self, name: str, value: object, parameters: Map[Any]) -> str:
+    def apply(
+        self, resource_dir: Path, name: str, value: object, parameters: Map[Any]
+    ) -> str:
         """
         Apply this model to the given value
         """
@@ -67,10 +82,17 @@ class Model:
         fields.add_constant("name", name)
         fields.add_constant("value", f"{value}")
 
+        # Set constant parameters
         for param_name, param_val in parameters.items():
             fields.add_constant(param_name, f"{param_val}")
 
-        return self.view.apply(fields, self.formats)
+        # Import files
+        global_map: dict[str, Any] = {}
+        for py_lib in self.py_libraries:
+            mod_name, value = import_module(resource_dir.joinpath("resources", py_lib))
+            global_map[mod_name] = value
+
+        return self.view.apply(fields, self.formats, global_map)
 
     # -------------------------------------------------------------------------
     # Config parser
@@ -80,9 +102,9 @@ class Model:
         """
         Return the corresponding View object
         """
-        if "view" not in content:
-            raise ModelFormatError('Attribute "view" is not set')
-        if (view_name := content["view"]) not in views:
+        if _Tags.VIEW not in content:
+            raise ModelFormatError(f'Attribute "{_Tags.VIEW}" is not set')
+        if (view_name := content[_Tags.VIEW]) not in views:
             raise ModelFormatError(f'View "{view_name}" does not exist in dataset')
         return views[view_name]
 
@@ -92,11 +114,11 @@ class Model:
         """
         Return the list of parameters as declared in the file.
         """
-        if "parameters" not in content:
+        if _Tags.PARAMETERS not in content:
             return []
 
         # Check value of list to ensure there are only strings
-        params = content["parameters"]
+        params = content[_Tags.PARAMETERS]
         for value in params:
             if not isinstance(value, str):
                 raise ModelFormatError(f'Parameters "{value}" is not a string ')
@@ -108,14 +130,14 @@ class Model:
         """
         Get the exposed fields for this model
         """
-        if "fields" not in content:
+        if _Tags.FIELDS not in content:
             raise ModelFormatError("The model does not contain any fields")
         # Check fields is a map
-        if not isinstance(content["fields"], dict):
+        if not isinstance(content[_Tags.FIELDS], dict):
             raise ModelFormatError("Model's fields must be a map")
 
         fields = FieldsSet()
-        fields_map: dict[str, Any] = content["fields"]  # type: ignore
+        fields_map: dict[str, Any] = content[_Tags.FIELDS]  # type: ignore
         for name, value in fields_map.items():
             fields.append_any_field(value, name)
         return fields
@@ -145,14 +167,27 @@ class Model:
         """
         Get the special format for some fields
         """
-        if "formats" not in content:
+        if _Tags.FORMATS not in content:
             return {}
 
         # Check formats is a map
-        if not isinstance(content["formats"], dict):
+        if not isinstance(content[_Tags.FORMATS], dict):
             raise ModelFormatError("Model's formats must be a map")
 
-        return {to_var(n): v for n, v in content["formats"].items()}  # type: ignore
+        return {to_var(n): v for n, v in content[_Tags.FORMATS].items()}  # type: ignore
+
+    # -------------------------------------------------------------------------
+    @staticmethod
+    def __get_py_to_import(content: YAMLContent) -> list[str]:
+        """
+        Get the list of python files to import
+        """
+        if _Tags.IMPORTS not in content:
+            return []
+
+        if not isinstance(content[_Tags.IMPORTS], list):
+            raise ModelFormatError("Model's python libraries should be a list")
+        return content[_Tags.IMPORTS]  # type: ignore
 
     # -------------------------------------------------------------------------
     @staticmethod

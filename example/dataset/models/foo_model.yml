@@ -2,6 +2,8 @@
 # Example model for dataset generation
 # -----------------------------------------------------------------------------
 view: test_view
+imports:
+  - my_py_lib.py
 parameters:
   - param1
   - param2
@@ -10,6 +12,7 @@ fields:
   bar: 10
   foo: $( ${bar} + 10)
   world: False
+  hello: $( my_py_lib.my_lib_function("test") )
 formats:
   "name": "{}"
 start_lines:

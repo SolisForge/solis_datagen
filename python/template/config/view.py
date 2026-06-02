@@ -52,7 +52,9 @@ class View:
         self.fields.extend_from_text(text)
 
     # ---------------------------------------------------------------
-    def apply(self, model_fields: FieldsSet, formats: Map[str]) -> str:
+    def apply(
+        self, model_fields: FieldsSet, formats: Map[str], _globals: dict[str, Any]
+    ) -> str:
         """
         Apply the given parameters on the view
         """
@@ -63,7 +65,7 @@ class View:
         complete_fields = model_fields + self.fields
 
         # Get replacement list
-        replace = complete_fields.resolve_all({})
+        replace = complete_fields.resolve_all({}, _globals)
 
         # Get string with all variables replaced
         out = self.text
