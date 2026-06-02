@@ -4,7 +4,7 @@
 # CMake binding to generate a dataset
 # 
 # Author    Meltwin (github@meltwin.fr)
-# Date      26/05/2026 (created 26/05/2026)
+# Date      02/06/2026 (created 26/05/2026)
 # Version   1.0.0
 # Copyright Solis Forge | 2026 
 #           Distributed under MIT License (https://opensource.org/licenses/MIT)
@@ -14,7 +14,8 @@ set(DATASET_GENERATORS "TEMPLATE")
 set(DATASET_GENERATOR_MODULE "solis.datagen.")
 set(DATASET_GENERATOR_ADDITIONAL_ARGS "")
 
-if (CMAKE_MESSAGE_LOG_LEVEL)
+cmake_language(GET_MESSAGE_LOG_LEVEL LOG_LEVEL)
+if ("${LOG_LEVEL}" STREQUAL "DEBUG")
     set(PYTHON_LOG_LEVEL "--debug")
 endif()
 
