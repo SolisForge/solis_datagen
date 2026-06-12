@@ -91,7 +91,7 @@ class DatasetGenerator:
                 self.data_dir,
                 value_name,
                 value,
-                {},
+                values.parameters,
             )
         out += "\n".join(values.model.end_lines)
         return out

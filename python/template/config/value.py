@@ -24,6 +24,9 @@ class ValueGroup:
         self.model = self.__get_model(content, models)
         """ Model to use """
         self.values = self.__get_values(content)
+        """ Values for this group """
+        self.parameters = self.__get_parameters(content)
+        """ Parameters to call the model with """
 
     # ---------------------------------------------------------------
     @staticmethod
@@ -36,6 +39,14 @@ class ValueGroup:
         if content["model"] not in models:
             raise ValueFormatError(f"The model {content['model']} does not exist !")
         return models[content["model"]]
+    
+    # ---------------------------------------------------------------
+    @staticmethod
+    def __get_parameters(content: YAMLContent) -> Map[Any]:
+        """
+        Get the parameters for the value group
+        """
+        return content.get("parameters", {})
 
     # ---------------------------------------------------------------
     @staticmethod
