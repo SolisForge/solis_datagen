@@ -50,17 +50,13 @@ function(__solis_generate_dataset_with_template _target _out_dir)
 
     # Set header directories*
     set(gen_dir "${PROJECT_BINARY_DIR}/datagen")
-    if (NOT "${_HEADER_DIRECTORIES}" STREQUAL "")
-        set(gen_dir "${gen_dir}/${_HEADER_DIRECTORIES}")
-    endif()
-
     set("${_out_dir}" "${gen_dir}" PARENT_SCOPE)
 
     # Add custom target to generate the dataset
     add_custom_target( "${_target}" ALL
         COMMAND python3 -m ${DATASET_GENERATOR_MODULE}.template
         -s ${input_dir} 
-        -b "${gen_dir}"
+        -b "${gen_dir}/${_HEADER_DIRECTORIES}"
         ${PYTHON_LOG_LEVEL}
         ${DATASET_GENERATOR_ADDITIONAL_ARGS}
         COMMENT "Generating dataset ${_target} (TEMPLATE)"
